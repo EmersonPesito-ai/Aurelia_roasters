@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lounge Music — Aurelia Roasters Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/admin.css?v=7">
+  <script src="assets/js/theme.js?v=1"></script>
+</head>
+<body data-page="music">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <i class="fa-solid fa-mug-hot"></i>
+        <div>
+          <strong class="serif">Aurelia Roasters</strong>
+          <small>ROASTERY CONTROL</small>
+        </div>
+      </div>
+      <nav class="admin-nav">
+        <a href="admin.html" class="admin-nav-link "><i class="fa-solid fa-chart-line"></i> <span>Sales Analytics</span></a>
+        <a href="admin-orders.html" class="admin-nav-link "><i class="fa-solid fa-receipt"></i> <span>Live Orders</span></a>
+        <a href="admin-inventory.html" class="admin-nav-link "><i class="fa-solid fa-boxes-stacked"></i> <span>Coffee Blends & Promos</span></a>
+        <a href="admin-customers.html" class="admin-nav-link "><i class="fa-solid fa-users"></i> <span>Client Directory</span></a>
+        <a href="admin-music.html" class="admin-nav-link active"><i class="fa-solid fa-music"></i> <span>Lounge Music</span></a>
+      </nav>
+      <div class="admin-sidebar-foot">
+        <button type="button" class="btn btn-outline btn-sm btn-full theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i> <span>Light Mode</span>
+        </button>
+        <a href="index.html" class="btn btn-outline btn-sm btn-full"><i class="fa-solid fa-store"></i> View Storefront</a>
+        <button type="button" class="btn btn-danger-outline btn-sm btn-full" onclick="adminLogout()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1 class="serif">Roastery Lounge Music Manager</h1>
+          <p class="muted">Upload ambient MP3, WAV, or OGG tracks for the storefront floating audio player.</p>
+        </div>
+      </header>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h3 class="serif">Upload Audio Tracks</h3>
+        </div>
+        <form onsubmit="uploadMusicTracks(event)" style="display:flex; gap:0.8rem; flex-wrap:wrap; align-items:center;">
+          <input type="file" id="musicFilesInput" accept=".mp3,.wav,.ogg,.m4a,audio/*" multiple required style="max-width:420px;">
+          <button type="submit" class="btn btn-gold"><i class="fa-solid fa-cloud-arrow-up"></i> Upload to Lounge</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h3 class="serif">Active Storefront Playlist</h3>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Track Title</th>
+                <th>Filename</th>
+                <th>Size</th>
+                <th>Preview</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="musicTableBody">
+              <tr><td colspan="5" class="muted">Loading audio library...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="assets/js/admin.js?v=7"></script>
+</body>
+</html>

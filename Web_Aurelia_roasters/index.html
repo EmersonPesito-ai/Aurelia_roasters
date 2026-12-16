@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelia Roasters — Small-Batch Specialty Coffee (Butuan &amp; Cabadbaran)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=10">
+  <script src="assets/js/theme.js?v=1"></script>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"><i class="fa-solid fa-mug-hot"></i></span>
+        <span>
+          <strong class="serif">Aurelia Roasters</strong>
+          <small>CABADBARAN &amp; BUTUAN BRANCHES</small>
+        </span>
+      </a>
+
+      <button type="button" class="nav-menu-toggle" id="navMenuToggle" onclick="toggleMobileNav()" aria-label="Open navigation menu" aria-controls="primaryNavigation" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <nav class="nav-links" id="primaryNavigation" aria-label="Primary navigation">
+        <a href="#catalogSection" onclick="closeMobileNav()">Fresh Blends</a>
+        <a href="#trackerSection" onclick="closeMobileNav()">Track Order</a>
+        <a href="#quizSection" onclick="closeMobileNav()">Roast Quiz</a>
+        <a href="#supportSection" onclick="closeMobileNav()">Contact &amp; Support</a>
+      </nav>
+
+      <div class="nav-actions" id="navAuthArea">
+        <button type="button" class="btn btn-outline btn-sm theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i> <span>Light Mode</span>
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="openAuthModal('login')">Sign In / Join</button>
+        <button class="cart-btn" onclick="openCart()" aria-label="Shopping Cart">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="notifications-panel" id="notificationsPanel" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <!-- Operating Hours & Automatic Closed Sign Banner -->
+  <div style="background:var(--surface); border-bottom:1px solid var(--border); padding:0.65rem 0;">
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+      <div style="font-size:0.86rem; color:var(--text);">
+        <i class="fa-regular fa-clock" style="color:var(--gold);"></i>
+        <strong>Operating Hours:</strong> Mon – Sun, 7:00 AM – 9:00 PM
+        <span style="margin-left:0.5rem; color:var(--muted);">(Delivery limited to Cabadbaran City &amp; Butuan City)</span>
+      </div>
+      <span id="storeStatusBadge" style="padding:0.3rem 0.85rem; border-radius:999px; font-size:0.78rem; font-weight:700; letter-spacing:0.4px; background:#1f4e32; color:#7ef2a9;">
+        OPEN NOW
+      </span>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">ROASTED WEEKLY · CABADBARAN &amp; BUTUAN CITY</span>
+        <h1 class="serif">Artisanal Coffee Crafted for Your Daily Ritual.</h1>
+        <p>Direct-trade micro-lots precision-roasted in small batches. Choose delivery or same-day branch pickup in Cabadbaran City and Butuan City, with live order tracking.</p>
+        <div class="hero-cta">
+          <a href="#catalogSection" class="btn btn-gold">Explore Fresh Blends</a>
+          <a href="#trackerSection" class="btn btn-outline"><i class="fa-solid fa-location-crosshairs"></i> Track Your Coffee</a>
+        </div>
+        <div class="hero-metrics">
+          <div>
+            <strong>2 Branches</strong>
+            <span>Cabadbaran &amp; Butuan</span>
+          </div>
+          <div>
+            <strong>7 AM – 9 PM</strong>
+            <span>Daily Roasting &amp; Dispatch</span>
+          </div>
+          <div>
+            <strong>₱2,500</strong>
+            <span>Free Express Shipping</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80" alt="Pour-over specialty coffee extraction">
+        <div class="hero-card-caption">
+          <span class="badge-gold">ROASTER'S PICK</span>
+          <h3 class="serif">Colombia Huila Pink Bourbon</h3>
+          <p>Blood orange, panela cane sugar &amp; silky caramel body.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Order Status & Embedded / Clickable Map Tracker -->
+  <section class="section" id="trackerSection" style="padding-bottom:0;">
+    <div class="container">
+      <div class="quiz-box" style="text-align:left;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+          <div>
+            <span class="eyebrow">ORDER STATUS TRACKER</span>
+            <h2 class="serif">Where Is My Coffee?</h2>
+            <p id="liveOrderStatusBanner" role="status" aria-live="polite" aria-atomic="true" style="color:var(--gold); font-weight:600; font-size:1.02rem; margin-top:0.25rem;">
+              Enter your order code below to see its latest status.
+            </p>
+            <small id="liveOrderMeta" style="color:var(--muted);">Status refreshes automatically while this page is open.</small>
+          </div>
+
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+            <label class="sr-only" for="trackCodeInput">Order code</label>
+            <input type="text" id="trackCodeInput" maxlength="32" autocomplete="off" placeholder="Enter order code" style="max-width:210px; text-transform:uppercase;">
+            <button type="button" class="btn btn-gold btn-sm" onclick="trackOrderByCode()">Track Order</button>
+            <a id="clickableGoogleMapBtn" href="https://www.google.com/maps/search/?api=1&query=8.9475,125.5406" target="_blank" rel="noopener" class="btn btn-outline btn-sm" aria-label="Open the order's branch in Google Maps">
+              <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Open Branch Map
+            </a>
+          </div>
+        </div>
+
+        <ol class="order-status-timeline" id="orderStatusTimeline" aria-label="Order progress"></ol>
+        <p class="tracker-map-note">The map shows the branch location. Live rider GPS is not available.</p>
+        <div id="liveDeliveryMap" role="img" aria-label="Map showing the selected Aurelia Roasters branch" style="height:310px; width:100%; border-radius:12px; border:1px solid var(--border); z-index:1;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive 3-Step Roast Matchmaker Quiz -->
+  <section class="section" id="quizSection">
+    <div class="container">
+      <div class="quiz-box">
+        <div class="quiz-header">
+          <span class="eyebrow">PERSONALIZED CURATION</span>
+          <h2 class="serif">3-Step Roast Matchmaker</h2>
+          <p>Answer three quick preferences and we will match you with your ideal fresh-roasted blend.</p>
+        </div>
+        <div id="quizBody" class="quiz-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Coffee Catalog Section -->
+  <section class="section" id="catalogSection">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">CURRENT MICRO-LOT RELEASE</span>
+          <h2 class="serif">Small-Batch Coffee Blends</h2>
+        </div>
+
+        <div class="catalog-controls">
+          <div class="filter-pills" id="categoryTabs">
+            <button class="pill active" onclick="filterCategory('All', this)">All Blends</button>
+            <button class="pill" onclick="filterCategory('Single Origin', this)">Single Origin</button>
+            <button class="pill" onclick="filterCategory('Espresso', this)">Espresso</button>
+            <button class="pill" onclick="filterCategory('Cold Brew', this)">Cold Brew</button>
+            <button class="pill" id="favFilterBtn" onclick="filterCategory('Favorites', this)"><i class="fa-solid fa-heart"></i> Saved</button>
+          </div>
+
+          <div class="search-sort-row">
+            <div class="search-input-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <label class="sr-only" for="catalogSearch">Search coffee blends by name, origin, or tasting note</label>
+              <input type="text" id="catalogSearch" placeholder="Search blend, origin, or tasting note..." oninput="applyCatalogFilters()">
+            </div>
+            <select id="catalogSort" onchange="applyCatalogFilters()" aria-label="Sort blends">
+              <option value="featured">Sort: Featured</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="rating_desc">Highest Rated</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid">
+        <div class="loading-state">Loading fresh roasts from the roastery...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roastery Craft Section -->
+  <section class="section craft-section" id="craftSection">
+    <div class="container craft-grid">
+      <div class="craft-card">
+        <i class="fa-solid fa-fire-flame-curved"></i>
+        <h3 class="serif">Small-Batch Drum Roasting</h3>
+        <p>Every lot is profiled digitally on cast-iron drums to unlock natural fruit clarity and caramelized sweetness without bitterness.</p>
+      </div>
+      <div class="craft-card">
+        <i class="fa-solid fa-mortar-pestle"></i>
+        <h3 class="serif">Ground to Order</h3>
+        <p>Select Whole Bean or precision-ground for Espresso, V60 Pour-Over, or French Press right before nitrogen-flushed sealing.</p>
+      </div>
+      <div class="craft-card">
+        <i class="fa-solid fa-seedling"></i>
+        <h3 class="serif">Transparent Farm Lots</h3>
+        <p>Every bag includes its lot code, harvest elevation, processing method, and exact roast date for full seed-to-cup traceability.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Info & Customer Support Section -->
+  <section class="section" id="supportSection" style="border-top:1px solid var(--border); background:var(--bg);">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:1.5rem;">
+        <div>
+          <span class="eyebrow">CUSTOMER CARE &amp; LOCAL DISPATCH</span>
+          <h2 class="serif">Contact Info &amp; Support</h2>
+        </div>
+      </div>
+
+      <div class="craft-grid">
+        <div class="craft-card" style="text-align:left;">
+          <i class="fa-solid fa-headset"></i>
+          <h3 class="serif">Roastery Support Desk</h3>
+          <p style="margin-bottom:0.6rem;">Questions about your brew, order tracking, delivery, or branch pickup? Reach our dispatch team:</p>
+          <p style="font-size:0.88rem; margin-bottom:0.35rem;"><strong>Email:</strong> <a href="mailto:support@aureliaroasters.ph" style="color:var(--gold);">support@aureliaroasters.ph</a></p>
+          <p style="font-size:0.88rem; margin-bottom:0.35rem;"><strong>Hotline / Viber:</strong> <a href="tel:+639175550194" style="color:var(--gold);">+63 917 555 0194</a></p>
+          <p style="font-size:0.88rem;"><strong>Support Hours:</strong> 7:00 AM – 9:00 PM Daily</p>
+        </div>
+
+        <div class="craft-card" style="text-align:left;">
+          <i class="fa-solid fa-store"></i>
+          <h3 class="serif">Cabadbaran City Branch</h3>
+          <p style="margin-bottom:0.6rem;">Poblacion, Cabadbaran City, Agusan del Norte (Covers all Cabadbaran City barangays)</p>
+          <p style="font-size:0.88rem; margin-bottom:0.35rem;"><strong>Branch Phone:</strong> +63 917 555 0195</p>
+          <p style="font-size:0.88rem; margin-bottom:0.65rem;"><strong>Hours:</strong> 7:00 AM – 9:00 PM</p>
+          <a href="https://www.google.com/maps/search/?api=1&query=9.1228,125.5347" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-location-dot"></i> View Cabadbaran Map
+          </a>
+        </div>
+
+        <div class="craft-card" style="text-align:left;">
+          <i class="fa-solid fa-mug-saucer"></i>
+          <h3 class="serif">Butuan City Branch</h3>
+          <p style="margin-bottom:0.6rem;">J.C. Aquino Ave., Butuan City, Agusan del Norte (Covers all Butuan City barangays)</p>
+          <p style="font-size:0.88rem; margin-bottom:0.35rem;"><strong>Branch Phone:</strong> +63 917 555 0196</p>
+          <p style="font-size:0.88rem; margin-bottom:0.65rem;"><strong>Hours:</strong> 7:00 AM – 9:00 PM</p>
+          <a href="https://www.google.com/maps/search/?api=1&query=8.9475,125.5406" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-location-dot"></i> View Butuan Map
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <h3 class="serif">Aurelia Roasters By Pesito &amp; Opeña</h3>
+        <p>Small-Batch Specialty Coffee · Cabadbaran City &amp; Butuan City</p>
+      </div>
+      <div class="footer-links">
+        <span><i class="fa-solid fa-location-dot"></i> Cabadbaran &amp; Butuan Branches Only</span>
+        <span><i class="fa-solid fa-clock"></i> Open Daily: 7:00 AM – 9:00 PM</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Ambient Lounge Music Player -->
+  <div class="music-widget" id="musicWidget">
+    <button class="music-play-btn" id="musicPlayBtn" onclick="toggleMusicPlay()" aria-label="Play or Pause Lounge Music">
+      <i class="fa-solid fa-play"></i>
+    </button>
+    <div class="music-meta">
+      <div class="music-bars" id="musicBars">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="music-title" id="musicTitle">Aurelia Lounge</span>
+    </div>
+    <button class="music-icon-btn" onclick="nextMusicTrack()" aria-label="Next Track"><i class="fa-solid fa-forward-step"></i></button>
+    <button class="music-icon-btn" onclick="toggleMusicDrawer()" aria-label="Playlist"><i class="fa-solid fa-list-ul"></i></button>
+
+    <div class="music-drawer" id="musicDrawer">
+      <div class="music-drawer-head">
+        <strong>Roastery Lounge Playlist</strong>
+        <input type="range" id="musicVolume" min="0" max="1" step="0.05" value="0.35" oninput="setMusicVolume(this.value)" aria-label="Volume">
+      </div>
+      <div id="musicTrackList" class="music-track-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeAllModals()"></div>
+
+  <!-- Quick View Modal -->
+  <div class="modal modal-lg" id="quickViewModal" role="dialog" aria-modal="true" aria-labelledby="qvTitle" tabindex="-1">
+    <div class="modal-header">
+      <h3 class="serif" id="qvTitle">Blend Details</h3>
+      <button class="close-btn" onclick="closeAllModals()" aria-label="Close Modal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="quickViewBody" class="qv-body"></div>
+  </div>
+
+  <!-- Slide-Over Shopping Cart & Checkout Drawer -->
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle" tabindex="-1">
+    <div class="cart-header">
+      <div>
+        <h3 class="serif" id="cartDrawerTitle">Your Roastery Bag</h3>
+        <small id="shipProgressText">Add ₱2,500.00 for Free Express Shipping</small>
+      </div>
+      <button class="close-btn" onclick="closeAllModals()" aria-label="Close Cart"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="ship-bar-track">
+      <div class="ship-bar-fill" id="shipProgressBar"></div>
+    </div>
+
+    <div class="cart-items" id="cartItemsContainer"></div>
+
+    <div class="cart-footer" id="cartFooter">
+      <div class="promo-row">
+        <label class="sr-only" for="promoCodeInput">Promo code</label>
+        <input type="text" id="promoCodeInput" maxlength="30" placeholder="Promo code (e.g. WELCOME10)">
+        <button type="button" class="btn btn-outline btn-sm" onclick="applyPromoCode()">Apply</button>
+      </div>
+      <div class="promo-msg" id="promoMsg"></div>
+
+      <div class="totals-box">
+        <div class="total-row"><span>Subtotal</span><span id="cartSubtotal">₱0.00</span></div>
+        <div class="total-row discount-row" id="discountRow" style="display:none;"><span>Promo Discount</span><span id="cartDiscount">-₱0.00</span></div>
+        <div class="total-row discount-row" id="loyaltyDiscountRow" style="display:none;"><span>Loyalty Rewards</span><span id="cartLoyaltyDiscount">-₱0.00</span></div>
+        <div class="total-row"><span id="fulfillmentChargeLabel">Express Shipping</span><span id="cartShipping">₱150.00</span></div>
+        <div class="total-row grand-total"><span>Total</span><span id="cartTotal">₱0.00</span></div>
+      </div>
+
+      <div class="checkout-fields">
+        <fieldset class="fulfillment-options">
+          <legend>How would you like your order?</legend>
+          <label>
+            <input type="radio" name="fulfillmentType" value="delivery" checked onchange="onFulfillmentChange()">
+            <span><strong>Delivery</strong><small>Within Cabadbaran or Butuan City</small></span>
+          </label>
+          <label>
+            <input type="radio" name="fulfillmentType" value="pickup" onchange="onFulfillmentChange()">
+            <span><strong>Branch pickup</strong><small>ASAP or choose a half-hour time today</small></span>
+          </label>
+        </fieldset>
+        <div class="field">
+          <label for="checkoutCity">Delivery Area / Pickup Branch *</label>
+          <select id="checkoutCity" required onchange="onCheckoutCityChange()">
+            <option value="">-- Select Cabadbaran or Butuan --</option>
+            <option value="Cabadbaran City">Cabadbaran City (Cabadbaran Branch)</option>
+            <option value="Butuan City">Butuan City (Butuan Branch)</option>
+          </select>
+          <small id="checkoutBranchNote" style="color:var(--gold); font-size:0.75rem;">Delivery is available strictly in Cabadbaran City &amp; Butuan City.</small>
+        </div>
+        <div class="field" id="pickupScheduleField" style="display:none;">
+          <label for="pickupSchedule">Pickup time *</label>
+          <select id="pickupSchedule" onchange="onPickupScheduleChange()">
+            <option value="asap">ASAP pickup</option>
+            <option value="slot">Choose a half-hour time today</option>
+          </select>
+          <div class="field" id="pickupSlotField" style="display:none; margin:0.55rem 0 0;">
+            <label for="pickupTime">Available pickup slots (7:00 AM–8:30 PM)</label>
+            <select id="pickupTime"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="checkoutPhone">Mobile Number *</label>
+          <input type="text" id="checkoutPhone" maxlength="40" required placeholder="+63 917 123 4567">
+        </div>
+        <div class="field" id="deliveryAddressField">
+          <label for="checkoutAddress">Street &amp; Barangay *</label>
+          <input type="text" id="checkoutAddress" maxlength="238" required placeholder="Purok / Street, Barangay">
+        </div>
+        <div class="field" id="loyaltyCheckoutField" style="display:none;">
+          <label for="checkoutLoyaltyPoints">Use loyalty points (balance: <span id="loyaltyBalanceLabel">0</span>)</label>
+          <input type="number" id="checkoutLoyaltyPoints" min="0" step="100" value="0" oninput="renderCart()">
+          <small class="muted">100 points = ₱100 off. Redeem in 100-point increments.</small>
+        </div>
+        <div class="field">
+          <label for="checkoutPayment">Payment Method</label>
+          <select id="checkoutPayment" onchange="toggleGcashBox()">
+            <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+            <option value="GCash / E-Wallet">GCash / Maya E-Wallet</option>
+          </select>
+        </div>
+
+        <div id="gcashBox" class="gcash-box" style="display:none;">
+          <p><strong>GCash Roastery Account:</strong> 0917-888-2873 (Aurelia Roasters)</p>
+          <div class="field">
+            <label for="paymentRefInput">GCash / Maya Reference Number *</label>
+            <input type="text" id="paymentRefInput" maxlength="100" placeholder="e.g. 801499214402">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="paymentProofInput">Upload Payment Receipt Screenshot (Optional)</label>
+            <input type="file" id="paymentProofInput" accept="image/jpeg,image/png,image/webp">
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-box" id="checkoutAlert"></div>
+      <button type="button" class="btn btn-gold btn-full" id="placeOrderBtn" onclick="submitOrder()">Complete Order</button>
+    </div>
+  </aside>
+
+  <!-- Login / Signup Modal -->
+  <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" tabindex="-1">
+    <div class="modal-header">
+      <h3 class="serif" id="authModalTitle">Member Access</h3>
+      <button class="close-btn" onclick="closeAllModals()" aria-label="Close Modal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+    <div class="alert-box" id="authAlert"></div>
+
+    <form id="authForm" onsubmit="submitAuth(event)">
+      <input type="hidden" id="authAction" value="login">
+      <div class="field" id="nameField" style="display:none;">
+        <label for="authName">Full Name</label>
+        <input type="text" id="authName" maxlength="120" placeholder="Alex Rivera">
+      </div>
+      <div class="field" id="phoneField" style="display:none;">
+        <label for="authPhone">Phone Number (Optional)</label>
+        <input type="text" id="authPhone" maxlength="40" placeholder="+63 917 123 4567">
+      </div>
+      <div class="field">
+        <label for="authEmail">Email Address</label>
+        <input type="email" id="authEmail" maxlength="160" required placeholder="you@example.com">
+      </div>
+      <div class="field" style="margin-bottom: 1.15rem;">
+        <label for="authPassword">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="authPassword" maxlength="64" required placeholder="••••••••" autocomplete="current-password" oninput="updatePasswordFeedback('authPassword', 'authPasswordFeedback')">
+          <button type="button" class="pw-toggle" onclick="togglePasswordVis('authPassword', this)" aria-label="Show or Hide Password">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+        <small id="authPasswordFeedback" class="password-feedback" aria-live="polite"></small>
+      </div>
+      <button type="submit" class="btn btn-gold btn-full" id="authSubmitBtn">Sign In</button>
+    </form>
+  </div>
+
+  <!-- Member Profile Modal -->
+  <div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" tabindex="-1">
+    <div class="modal-header">
+      <h3 class="serif" id="profileModalTitle">Member Profile &amp; Security</h3>
+      <button class="close-btn" onclick="closeAllModals()" aria-label="Close Modal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="alert-box" id="profileAlert"></div>
+
+    <form onsubmit="saveProfile(event)">
+      <div class="field">
+        <label for="profName">Full Name</label>
+        <input type="text" id="profName" maxlength="120" required>
+      </div>
+      <div class="field">
+        <label for="profPhone">Default Mobile Number</label>
+        <input type="text" id="profPhone" maxlength="40" placeholder="+63 917 123 4567">
+      </div>
+      <div class="field">
+        <label for="profAddress">Default Delivery Address (Cabadbaran / Butuan)</label>
+        <input type="text" id="profAddress" maxlength="255" placeholder="Street, Barangay, Butuan City">
+      </div>
+      <button type="submit" class="btn btn-gold btn-full">Save Profile Details</button>
+    </form>
+
+    <hr class="modal-divider">
+
+    <form onsubmit="changePassword(event)">
+      <h4 class="serif" style="margin-bottom:0.75rem;">Change Password</h4>
+      <div class="field">
+        <label for="curPassword">Current Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="curPassword" maxlength="64" required placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="pw-toggle" onclick="togglePasswordVis('curPassword', this)" aria-label="Show or Hide Password">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="newPassword">New Password (8–64 characters, 1+ special character)</label>
+        <div class="pw-wrap">
+          <input
+            type="password"
+            id="newPassword"
+            required
+            minlength="8"
+            maxlength="64"
+            pattern="(?=.*[^A-Za-z0-9\s])[^\s]{8,64}"
+            title="Password must be 8–64 characters long, include at least one special character, contain no spaces, and stay within 72 UTF-8 bytes."
+            placeholder="••••••••"
+            autocomplete="new-password"
+            oninput="updatePasswordFeedback('newPassword', 'newPasswordFeedback')"
+          >
+          <button type="button" class="pw-toggle" onclick="togglePasswordVis('newPassword', this)" aria-label="Show or Hide Password">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+        <small id="newPasswordFeedback" class="password-feedback" aria-live="polite"></small>
+      </div>
+      <button type="submit" class="btn btn-outline btn-full">Update Password</button>
+    </form>
+  </div>
+
+  <!-- My Orders Modal -->
+  <div class="modal modal-lg" id="ordersModal" role="dialog" aria-modal="true" aria-labelledby="ordersModalTitle" tabindex="-1">
+    <div class="modal-header">
+      <h3 class="serif" id="ordersModalTitle">My Orders &amp; Roast Tracker</h3>
+      <button class="close-btn" onclick="closeAllModals()" aria-label="Close Modal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="ordersListContainer" class="orders-list"></div>
+  </div>
+
+  <!-- Verified Buyer Review Modal -->
+  <div class="modal" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle" tabindex="-1">
+    <div class="modal-header">
+      <h3 class="serif" id="reviewModalTitle">Rate Your Coffee</h3>
+      <button class="close-btn" onclick="closeAllModals()" aria-label="Close Modal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p id="reviewBlendLabel" style="color:var(--muted); margin-bottom:1rem;"></p>
+    <div class="alert-box" id="reviewAlert"></div>
+    <form onsubmit="submitReview(event)">
+      <input type="hidden" id="revOrderId">
+      <input type="hidden" id="revProductId">
+      <div class="field">
+        <label for="revRating">Rating (1 to 5 Stars)</label>
+        <select id="revRating">
+          <option value="5">★★★★★ (5/5 — Exceptional)</option>
+          <option value="4">★★★★☆ (4/5 — Great)</option>
+          <option value="3">★★★☆☆ (3/5 — Good)</option>
+          <option value="2">★★☆☆☆ (2/5 — Fair)</option>
+          <option value="1">★☆☆☆☆ (1/5 — Needs Improvement)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="revComment">Tasting Notes &amp; Brew Feedback</label>
+        <textarea id="revComment" rows="3" maxlength="300" required placeholder="How did you brew it, and what notes stood out?"></textarea>
+      </div>
+      <button type="submit" class="btn btn-gold btn-full">Publish Verified Review</button>
+    </form>
+  </div>
+
+  <!-- Printable Receipt Modal -->
+  <div class="modal" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle" tabindex="-1">
+    <div class="modal-header no-print">
+      <h3 class="serif" id="receiptModalTitle">Official Roastery Receipt</h3>
+      <div style="display:flex; gap:0.5rem;">
+        <button class="btn btn-gold btn-sm" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+        <button class="close-btn" onclick="closeAllModals()" aria-label="Close Receipt"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div id="receiptBody" class="receipt-sheet"></div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/js/app.js?v=10"></script>
+</body>
+</html>

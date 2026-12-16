@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales Analytics — Aurelia Roasters Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="assets/css/admin.css?v=7">
+  <script src="assets/js/theme.js?v=1"></script>
+</head>
+<body data-page="analytics">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <i class="fa-solid fa-mug-hot"></i>
+        <div>
+          <strong class="serif">Aurelia Roasters</strong>
+          <small>ROASTERY CONTROL</small>
+        </div>
+      </div>
+      <nav class="admin-nav">
+        <a href="admin.html" class="admin-nav-link active"><i class="fa-solid fa-chart-line"></i> <span>Sales Analytics</span></a>
+        <a href="admin-orders.html" class="admin-nav-link "><i class="fa-solid fa-receipt"></i> <span>Live Orders</span></a>
+        <a href="admin-inventory.html" class="admin-nav-link "><i class="fa-solid fa-boxes-stacked"></i> <span>Coffee Blends & Promos</span></a>
+        <a href="admin-customers.html" class="admin-nav-link "><i class="fa-solid fa-users"></i> <span>Client Directory</span></a>
+        <a href="admin-music.html" class="admin-nav-link "><i class="fa-solid fa-music"></i> <span>Lounge Music</span></a>
+      </nav>
+      <div class="admin-sidebar-foot">
+        <button type="button" class="btn btn-outline btn-sm btn-full theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i> <span>Light Mode</span>
+        </button>
+        <a href="index.html" class="btn btn-outline btn-sm btn-full"><i class="fa-solid fa-store"></i> View Storefront</a>
+        <button type="button" class="btn btn-danger-outline btn-sm btn-full" onclick="adminLogout()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1 class="serif">Sales &amp; Roastery Analytics</h1>
+          <p class="muted">Real-time revenue, fulfillment pipeline, and top-selling micro-lots.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="live-badge"><span class="pulse-dot"></span> Live Polling</span>
+          <a href="api/admin_actions.php?action=export_csv" class="btn btn-outline btn-sm"><i class="fa-solid fa-file-csv"></i> Export CSV</a>
+        </div>
+      </header>
+
+      <div id="liveOrderAlert" class="live-alert" style="display:none;"></div>
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Net Revenue</span>
+          <strong class="kpi-val" id="kpiRevenue">₱0.00</strong>
+          <small class="muted">Excluding cancelled orders</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Active Orders</span>
+          <strong class="kpi-val" id="kpiActiveOrders">0</strong>
+          <small class="muted">Pending, Roasting, Out for Delivery, or Ready for Pickup</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Registered Clients</span>
+          <strong class="kpi-val" id="kpiCustomers">0</strong>
+          <small class="muted">Active coffee club members</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Low-Stock Blends</span>
+          <strong class="kpi-val" id="kpiLowStock">0</strong>
+          <small class="muted">Blends with ≤ 10 bags left</small>
+        </div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="serif">Daily Revenue Trend (Latest 7 Active Days)</h3>
+          </div>
+          <div class="chart-box">
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="serif">Top-Selling Coffee Blends (250g Eq.)</h3>
+          </div>
+          <div class="chart-box">
+            <canvas id="topBlendsChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="lowStockHeading">
+        <div class="panel-head">
+          <h2 class="serif" id="lowStockHeading">Low-Stock Blends</h2>
+          <a href="admin-inventory.html" class="btn btn-outline btn-sm">Manage Inventory</a>
+        </div>
+        <p class="muted">Active blends with 10 or fewer 250g bags remaining.</p>
+        <ul class="low-stock-list" id="lowStockList" aria-live="polite">
+          <li class="muted">Loading current stock levels...</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="assets/js/admin.js?v=7"></script>
+</body>
+</html>

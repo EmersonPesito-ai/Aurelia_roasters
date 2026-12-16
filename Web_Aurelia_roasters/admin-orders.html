@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Orders — Aurelia Roasters Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/admin.css?v=7">
+  <script src="assets/js/theme.js?v=1"></script>
+</head>
+<body data-page="orders">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <i class="fa-solid fa-mug-hot"></i>
+        <div>
+          <strong class="serif">Aurelia Roasters</strong>
+          <small>ROASTERY CONTROL</small>
+        </div>
+      </div>
+      <nav class="admin-nav">
+        <a href="admin.html" class="admin-nav-link "><i class="fa-solid fa-chart-line"></i> <span>Sales Analytics</span></a>
+        <a href="admin-orders.html" class="admin-nav-link active"><i class="fa-solid fa-receipt"></i> <span>Live Orders</span></a>
+        <a href="admin-inventory.html" class="admin-nav-link "><i class="fa-solid fa-boxes-stacked"></i> <span>Coffee Blends & Promos</span></a>
+        <a href="admin-customers.html" class="admin-nav-link "><i class="fa-solid fa-users"></i> <span>Client Directory</span></a>
+        <a href="admin-music.html" class="admin-nav-link "><i class="fa-solid fa-music"></i> <span>Lounge Music</span></a>
+      </nav>
+      <div class="admin-sidebar-foot">
+        <button type="button" class="btn btn-outline btn-sm btn-full theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i> <span>Light Mode</span>
+        </button>
+        <a href="index.html" class="btn btn-outline btn-sm btn-full"><i class="fa-solid fa-store"></i> View Storefront</a>
+        <button type="button" class="btn btn-danger-outline btn-sm btn-full" onclick="adminLogout()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1 class="serif">Live Client Orders</h1>
+          <p class="muted">Manage fulfillment stages, verify GCash proofs, and print barista packing tickets.</p>
+        </div>
+        <div class="topbar-actions">
+          <a href="api/admin_actions.php?action=export_csv" class="btn btn-outline btn-sm"><i class="fa-solid fa-file-csv"></i> Export Orders CSV</a>
+        </div>
+      </header>
+
+      <div id="liveOrderAlert" class="live-alert" style="display:none;"></div>
+
+      <section class="panel">
+        <div class="toolbar-row">
+          <div class="filter-pills" id="orderStatusTabs">
+            <button class="pill active" onclick="setOrderStatusFilter('All', this)">All</button>
+            <button class="pill" onclick="setOrderStatusFilter('Pending', this)">Pending</button>
+            <button class="pill" onclick="setOrderStatusFilter('Brewing & Roasting', this)">Brewing &amp; Roasting</button>
+            <button class="pill" onclick="setOrderStatusFilter('Out for Delivery', this)">Out for Delivery</button>
+            <button class="pill" onclick="setOrderStatusFilter('Ready for Pickup', this)">Ready for Pickup</button>
+            <button class="pill" onclick="setOrderStatusFilter('Completed', this)">Completed</button>
+            <button class="pill" onclick="setOrderStatusFilter('Cancelled', this)">Cancelled</button>
+          </div>
+          <label class="sr-only" for="orderSearchInput">Search orders by code, client, or address</label>
+          <input type="text" id="orderSearchInput" placeholder="Search order code, client, or address..." oninput="renderOrdersTable()" style="max-width:290px;">
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order Code</th>
+                <th>Client &amp; Delivery</th>
+                <th>Items &amp; Grind</th>
+                <th>Payment</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <tr><td colspan="7" class="muted">Loading orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Printable Barista Packing Ticket Modal -->
+  <div class="modal-backdrop" id="adminBackdrop" onclick="closeAdminModals()"></div>
+  <div class="modal" id="packingTicketModal" role="dialog" aria-modal="true" aria-labelledby="packingTicketTitle" tabindex="-1">
+    <div class="modal-header no-print">
+      <h3 class="serif" id="packingTicketTitle">Barista Packing Ticket</h3>
+      <div style="display:flex; gap:0.5rem;">
+        <button class="btn btn-gold btn-sm" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Ticket</button>
+        <button class="close-btn" onclick="closeAdminModals()" aria-label="Close packing ticket"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div id="packingTicketBody" class="ticket-sheet"></div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="assets/js/admin.js?v=7"></script>
+</body>
+</html>

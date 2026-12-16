@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coffee Blends CRUD &amp; Promos — Aurelia Roasters Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/admin.css?v=7">
+  <script src="assets/js/theme.js?v=1"></script>
+</head>
+<body data-page="inventory">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <i class="fa-solid fa-mug-hot"></i>
+        <div>
+          <strong class="serif">Aurelia Roasters</strong>
+          <small>ROASTERY CONTROL</small>
+        </div>
+      </div>
+      <nav class="admin-nav">
+        <a href="admin.html" class="admin-nav-link "><i class="fa-solid fa-chart-line"></i> <span>Sales Analytics</span></a>
+        <a href="admin-orders.html" class="admin-nav-link "><i class="fa-solid fa-receipt"></i> <span>Live Orders</span></a>
+        <a href="admin-inventory.html" class="admin-nav-link active"><i class="fa-solid fa-boxes-stacked"></i> <span>Coffee Blends & Promos</span></a>
+        <a href="admin-customers.html" class="admin-nav-link "><i class="fa-solid fa-users"></i> <span>Client Directory</span></a>
+        <a href="admin-music.html" class="admin-nav-link "><i class="fa-solid fa-music"></i> <span>Lounge Music</span></a>
+      </nav>
+      <div class="admin-sidebar-foot">
+        <button type="button" class="btn btn-outline btn-sm btn-full theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i> <span>Light Mode</span>
+        </button>
+        <a href="index.html" class="btn btn-outline btn-sm btn-full"><i class="fa-solid fa-store"></i> View Storefront</a>
+        <button type="button" class="btn btn-danger-outline btn-sm btn-full" onclick="adminLogout()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1 class="serif">Coffee Blends Inventory (CRUD Module)</h1>
+          <p class="muted">Create, view, edit, restock, and delete small-batch coffee blends in MySQL.</p>
+        </div>
+      </header>
+
+      <div id="lowStockBanner" class="warn-banner" style="display:none;"></div>
+
+      <!-- Create / Update Coffee Blend Form -->
+      <section class="panel" id="blendFormPanel">
+        <div class="panel-head">
+          <h3 class="serif" id="blendFormTitle">Add New Coffee Blend</h3>
+          <button type="button" class="btn btn-outline btn-sm" id="cancelEditBtn" style="display:none;" onclick="resetBlendForm()">Cancel Edit</button>
+        </div>
+
+        <div id="blendFormAlert" class="alert-box"></div>
+
+        <form id="blendForm" onsubmit="saveBlend(event)">
+          <input type="hidden" id="prodId" value="0">
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="prodCode">Unique Blend Code *</label>
+              <input type="text" id="prodCode" maxlength="30" required placeholder="e.g. AUR-ETH-07">
+            </div>
+            <div class="field">
+              <label for="prodName">Blend Name *</label>
+              <input type="text" id="prodName" maxlength="140" required placeholder="e.g. Panama Boquete Geisha">
+            </div>
+            <div class="field">
+              <label for="prodCategory">Category *</label>
+              <select id="prodCategory">
+                <option value="Single Origin">Single Origin</option>
+                <option value="Espresso">Espresso</option>
+                <option value="Cold Brew">Cold Brew</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="prodRoast">Roast Level *</label>
+              <select id="prodRoast">
+                <option value="Light Roast">Light Roast</option>
+                <option value="Medium Roast" selected>Medium Roast</option>
+                <option value="Medium-Dark Roast">Medium-Dark Roast</option>
+                <option value="Dark Roast">Dark Roast</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prodRoastDate">Roast Date (YYYY-MM-DD) *</label>
+              <input type="date" id="prodRoastDate" required>
+            </div>
+            <div class="field">
+              <label for="prodOrigin">Origin Region *</label>
+              <input type="text" id="prodOrigin" maxlength="120" required placeholder="e.g. Mt. Apo, Davao del Sur">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="prodPrice">Price (₱ per 250g) *</label>
+              <input type="number" id="prodPrice" step="0.01" min="1" max="99999999.99" required placeholder="950.00">
+            </div>
+            <div class="field">
+              <label for="prodStock">Stock (250g Bags) *</label>
+              <input type="number" id="prodStock" min="0" max="2147483647" step="1" required value="25">
+            </div>
+          </div>
+
+          <details class="optional-fields">
+            <summary>Optional product details: elevation, sensory profile, photo, and allergen information</summary>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="prodAltitude">Altitude</label>
+                <input type="text" id="prodAltitude" maxlength="60" value="1,800 MASL">
+              </div>
+              <div class="field">
+                <label for="prodProcess">Process Method</label>
+                <input type="text" id="prodProcess" maxlength="80" value="Washed">
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="prodAcidity">Acidity (1–5)</label>
+                <input type="number" id="prodAcidity" min="1" max="5" value="3">
+              </div>
+              <div class="field">
+                <label for="prodBody">Body (1–5)</label>
+                <input type="number" id="prodBody" min="1" max="5" value="4">
+              </div>
+              <div class="field">
+                <label for="prodSweetness">Sweetness (1–5)</label>
+                <input type="number" id="prodSweetness" min="1" max="5" value="4">
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="prodImageFile">Upload Blend Photo (JPG/PNG/WEBP, max 5MB)</label>
+                <input type="file" id="prodImageFile" accept="image/jpeg,image/png,image/webp">
+              </div>
+              <div class="field">
+                <label for="prodImageUrl">Or External Image URL</label>
+                <input type="text" id="prodImageUrl" maxlength="500" placeholder="https://images.unsplash.com/...">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="prodAllergen">Allergen &amp; Cross-Contact Information *</label>
+              <textarea id="prodAllergen" rows="2" maxlength="500" required>Not specified; contact the roastery to confirm.</textarea>
+              <small class="muted">Enter verified product or cross-contact details. Do not claim allergen-free unless confirmed.</small>
+            </div>
+          </details>
+
+          <div class="field">
+            <label for="prodNotes">Tasting Notes &amp; Description *</label>
+            <textarea id="prodNotes" rows="2" maxlength="2000" required placeholder="Describe aroma, flavor notes, and finish..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-gold" id="saveBlendBtn"><i class="fa-solid fa-floppy-disk"></i> Save Coffee Blend</button>
+        </form>
+      </section>
+
+      <!-- Saved Coffee Blends Table (Read, View, Edit, Restock, Delete) -->
+      <section class="panel">
+        <div class="toolbar-row">
+          <h3 class="serif">Saved Coffee Blends</h3>
+          <label class="sr-only" for="invSearchInput">Search inventory by blend code, name, or origin</label>
+          <input type="text" id="invSearchInput" placeholder="Search blend code, name, or origin..." oninput="renderInventoryTable()" style="max-width:290px;">
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Coffee Blend</th>
+                <th>Category &amp; Roast</th>
+                <th>Roast Date</th>
+                <th>Price (250g)</th>
+                <th>Stock</th>
+                <th>CRUD Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody">
+              <tr><td colspan="7" class="muted">Loading inventory...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <details class="optional-section">
+        <summary>Optional: Promotional Vouchers</summary>
+        <section class="panel">
+          <div class="panel-head">
+            <h3 class="serif">Promotional Vouchers</h3>
+          </div>
+          <form onsubmit="savePromo(event)" class="promo-form-grid">
+            <input type="text" id="promoCode" maxlength="30" required placeholder="Code (e.g. ROAST15)">
+            <select id="promoType">
+              <option value="percent">Percent Off (%)</option>
+              <option value="fixed">Fixed Amount Off (₱)</option>
+              <option value="freeship">Free Shipping</option>
+            </select>
+            <input type="number" id="promoVal" step="0.01" min="0" max="99999999.99" value="15" placeholder="Value">
+            <input type="number" id="promoMin" step="0.01" min="0" max="99999999.99" value="1000" placeholder="Min Order (₱)">
+            <input type="number" id="promoMaxUses" min="0" max="2147483647" step="1" value="50" placeholder="Max Uses (0=unlimited)">
+            <input type="date" id="promoExpiry" title="Optional Expiration Date">
+            <button type="submit" class="btn btn-gold btn-sm">Save Promo</button>
+          </form>
+
+          <div class="table-wrap" style="margin-top:1rem;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Discount</th>
+                  <th>Min Order</th>
+                  <th>Usage</th>
+                  <th>Expires</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="promoTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </details>
+    </main>
+  </div>
+
+  <!-- View Blend Details Modal -->
+  <div class="modal-backdrop" id="adminBackdrop" onclick="closeAdminModals()"></div>
+  <div class="modal" id="blendDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" tabindex="-1">
+    <div class="modal-header">
+      <h3 class="serif" id="detailModalTitle">Blend Details</h3>
+      <button class="close-btn" onclick="closeAdminModals()" aria-label="Close blend details"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="blendDetailBody"></div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="assets/js/admin.js?v=7"></script>
+</body>
+</html>
